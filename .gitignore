@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# Data and model artifacts stay on Google Drive
+raw/
+wav/
+extracted/
+features/
+meta/
+logits/
+checkpoints/
+hf_cache/
+results/

@@ -1,0 +1,20 @@
+{
+  "sample_rate": 16000,
+  "max_sec": 11.8,
+  "text_model": "roberta-large",
+  "audio_model": "facebook/wav2vec2-base",
+  "text_max_length": 128,
+  "emotions": [
+    "neutral",
+    "surprise",
+    "fear",
+    "sadness",
+    "joy",
+    "disgust",
+    "anger"
+  ],
+  "pooling_text": "RoBERTa <s> from last 4 hidden layers concatenated",
+  "pooling_audio": "mean over time independently for each wav2vec2 hidden layer",
+  "audio_min_seconds": 0.1,
+  "frozen_encoders": true
+}

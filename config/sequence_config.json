@@ -1,0 +1,14 @@
+{
+  "audio_frame_layers": [
+    6,
+    9,
+    12
+  ],
+  "audio_frame_pool": 2,
+  "frame_rate_hz": 25.0,
+  "max_sec": 11.8,
+  "text_model": "roberta-large",
+  "audio_model": "facebook/wav2vec2-base",
+  "text_token_dim": 4096,
+  "note": "ragged arrays + offsets [N+1]"
+}
