@@ -15,8 +15,37 @@ ending in the CUGA-BiLoRA model.
   6. Explainability (XAI)
   7. CUGA-BiLoRA
   8. Verification
-- `config/`: preprocessing and sequence settings, feature fingerprints
+- `inference.py`: CUGA-BiLoRA (E3) inference, averaged over the 3 seeds
+- `app.py`: Gradio demo
+- `config/`: preprocessing and sequence settings, feature fingerprints,
+  and `nb7_audio_norm.npz` (train-only audio normalisation stats)
 - `docs/`: research context notes
+
+## Demo
+
+The demo needs the trained checkpoints `cuga_e3_full_seed{0,1,2}.pt`
+(12.5 MB each) from `meld_project/checkpoints` on Drive. On first run it
+also downloads `roberta-large` and `microsoft/wavlm-large` (about 2.5 GB)
+from Hugging Face.
+
+```bash
+pip install -r requirements.txt
+python app.py --ckpt-dir /content/drive/MyDrive/meld_project/checkpoints --share
+```
+
+On Colab, mount Drive first and keep `--share` for a public link. Locally,
+copy the three checkpoints into a folder and pass that folder instead.
+
+Each run classifies the target utterance together with up to two previous
+and one next utterance, the same context window used in training. A context
+row without audio is treated as silence, as Notebook 7 does for missing wavs.
+
+`config/nb7_audio_norm.npz` was rebuilt from the Notebook 7 train features,
+since the notebook computes those stats in memory only. To rebuild it:
+
+```bash
+python inference.py export-stats /content/drive/MyDrive/meld_project
+```
 
 ## Data
 

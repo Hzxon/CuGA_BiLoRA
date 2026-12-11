@@ -12,3 +12,5 @@ logits/
 checkpoints/
 hf_cache/
 results/
+*.pt
+.gradio/

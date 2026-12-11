@@ -1,0 +1,9 @@
+torch
+transformers
+peft
+gradio
+soundfile
+librosa
+numpy
+pandas
+scikit-learn
