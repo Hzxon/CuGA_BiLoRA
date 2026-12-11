@@ -22,7 +22,8 @@ def build(pred):
         speakers, texts, wavs = zip(*[r for r in rows if r[1]])
         probs, gate = pred.predict(list(speakers), list(texts), *pred.audio_features(wavs), target)
         return ({e: float(p) for e, p in zip(EMOTIONS, probs)},
-                f'Audio weight in fusion gate: **{gate:.2f}** (0 = text only, 1 = audio only)')
+                f'Fusion gate: **{gate:.2f}** (mix of audio vs text in the fused branch only; '
+                'the classifier always also sees the full text features, so this is not audio\'s share of the decision)')
 
     inputs = []
     with gr.Blocks(title='CUGA-BiLoRA emotion recognition') as demo:
