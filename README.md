@@ -15,7 +15,8 @@ ending in the CUGA-BiLoRA model.
   6. Explainability (XAI)
   7. CUGA-BiLoRA
   8. Verification
-- `inference.py`: CUGA-BiLoRA (E3) inference, averaged over the 3 seeds
+- `inference.py`: CUGA-BiLoRA inference (Notebook 7 run E2, the proposed
+  model in the manuscript), averaged over its 3 seeds
 - `app.py`: Gradio demo
 - `config/`: preprocessing and sequence settings, feature fingerprints,
   and `nb7_audio_norm.npz` (train-only audio normalisation stats)
@@ -23,10 +24,12 @@ ending in the CUGA-BiLoRA model.
 
 ## Demo
 
-The demo needs the trained checkpoints `cuga_e3_full_seed{0,1,2}.pt`
-(12.5 MB each) from `meld_project/checkpoints` on Drive. On first run it
-also downloads `roberta-large` and `microsoft/wavlm-large` (about 2.5 GB)
-from Hugging Face.
+The demo runs the single CUGA-BiLoRA model (E2: 67.28% test WF1, 52.66%
+Macro-F1), not the 14-model E4-Grand ensemble. It needs the trained
+checkpoints `cuga_e2_gate_cf_seed{0,1,2}.pt` (12.5 MB each) from
+`meld_project/checkpoints` on Drive. On first run it also downloads
+`roberta-large` and `microsoft/wavlm-large` (about 2.5 GB) from Hugging
+Face.
 
 ```bash
 pip install -r requirements.txt

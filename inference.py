@@ -1,4 +1,4 @@
-"""Inference for the CUGA-BiLoRA E3 model (Notebook 7), averaged over its seed checkpoints.
+"""Inference for CUGA-BiLoRA (Notebook 7 run E2, the manuscript's proposed model), averaged over its seed checkpoints.
 
 Model classes and preprocessing are copied from Notebook7_CUGA_BiLoRA.ipynb (eval path only),
 so the parameter names match the saved `trainable_state` checkpoints.
@@ -22,7 +22,7 @@ from transformers import AutoFeatureExtractor, AutoModel, AutoTokenizer, WavLMMo
 from meld_lib import LayerWeightedSum, build_emo_ctx_inputs, get_device, standardize, stats_rows
 
 STATS_PATH = Path(__file__).parent / 'config' / 'nb7_audio_norm.npz'
-TAG = 'cuga_e3_full'
+TAG = 'cuga_e2_gate_cf'
 WAVLM_NAME = 'microsoft/wavlm-large'
 WAVLM_LAYERS = (12, 16, 19, 22, 24)
 SR, MAX_SAMPLES, MIN_SAMPLES = 16000, int(16000 * 11.8), 400
