@@ -188,14 +188,13 @@ class Predictor:
         self.states = [c['state'] for c in ckpts]
         self.feat_ext = AutoFeatureExtractor.from_pretrained(WAVLM_NAME)
         self.wavlm = WavLMModel.from_pretrained(WAVLM_NAME, output_hidden_states=True).to(self.device).eval()
-        self.silence = self._features(load_wav(None))
 
     def _features(self, x):
         return wavlm_features(self.wavlm, self.feat_ext, x, self.device), prosody(x)
 
     def audio_features(self, wav_paths):
         """Raw WavLM [n, 7, 1024] and prosody [n, 8] features per wav; None is silence, as in training."""
-        w, p = zip(*[self._features(load_wav(path)) if path else self.silence for path in wav_paths])
+        w, p = zip(*[self._features(load_wav(path)) for path in wav_paths])
         return np.stack(w), np.stack(p)
 
     @torch.no_grad()

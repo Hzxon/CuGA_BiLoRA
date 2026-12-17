@@ -24,20 +24,28 @@ ending in the CUGA-BiLoRA model.
 
 ## Demo
 
+Try it online, no setup: https://huggingface.co/spaces/Hzxon/CUGA-BiLoRA.
+It runs on Hugging Face's shared ZeroGPU, which gives each visitor a daily
+GPU allowance (about 2 minutes without a Hugging Face login, 5 with one);
+a prediction uses a few seconds of it.
+
 The demo runs the single CUGA-BiLoRA model (E2: 67.28% test WF1, 52.66%
-Macro-F1), not the 14-model E4-Grand ensemble. It needs the trained
-checkpoints `cuga_e2_gate_cf_seed{0,1,2}.pt` (12.5 MB each) from
-`meld_project/checkpoints` on Drive. On first run it also downloads
+Macro-F1), not the 14-model E4-Grand ensemble. To run it yourself, put the
+trained checkpoints `cuga_e2_gate_cf_seed{0,1,2}.pt` (12.5 MB each) in
+`checkpoints/`. They are in the Space's
+[files](https://huggingface.co/spaces/Hzxon/CUGA-BiLoRA/tree/main/checkpoints)
+and in `meld_project/checkpoints` on Drive. On first run it also downloads
 `roberta-large` and `microsoft/wavlm-large` (about 2.5 GB) from Hugging
 Face.
 
 ```bash
 pip install -r requirements.txt
-python app.py --ckpt-dir /content/drive/MyDrive/meld_project/checkpoints --share
+python app.py
 ```
 
-On Colab, mount Drive first and keep `--share` for a public link. Locally,
-copy the three checkpoints into a folder and pass that folder instead.
+On Colab, mount Drive and run
+`python app.py --ckpt-dir /content/drive/MyDrive/meld_project/checkpoints --share`
+for a public link.
 
 Each run classifies the target utterance together with up to two previous
 and one next utterance, the same context window used in training. A context

@@ -4,6 +4,7 @@
 """
 import argparse
 
+import spaces  # before torch: on a ZeroGPU Space it sets up CUDA emulation; a no-op elsewhere
 import gradio as gr
 
 from inference import Predictor
@@ -14,6 +15,7 @@ TARGET = ROWS.index('Target utterance')
 
 
 def build(pred):
+    @spaces.GPU(duration=30)
     def run(*vals):
         rows = [(s.strip() or 'Speaker', t.strip(), w) for s, t, w in zip(vals[0::3], vals[1::3], vals[2::3])]
         if not rows[TARGET][1]:
