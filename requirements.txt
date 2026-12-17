@@ -1,7 +1,7 @@
-torch
-transformers
-peft
-gradio
+torch==2.15.0
+transformers==5.27.0
+peft==0.22.0
+gradio==6.33.0
 soundfile
 librosa
 numpy

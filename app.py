@@ -1,6 +1,6 @@
 """Gradio demo: emotion of one utterance from its text + audio, with optional dialogue context.
 
-    python app.py --ckpt-dir /content/drive/MyDrive/meld_project/checkpoints [--share]
+    python app.py [--ckpt-dir checkpoints] [--share]
 """
 import argparse
 
@@ -46,7 +46,7 @@ def build(pred):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--ckpt-dir', required=True, help='folder with cuga_e2_gate_cf_seed*.pt')
+    ap.add_argument('--ckpt-dir', default='checkpoints', help='folder with cuga_e2_gate_cf_seed*.pt')
     ap.add_argument('--share', action='store_true', help='public gradio.live link (needed on Colab)')
     args = ap.parse_args()
     build(Predictor(args.ckpt_dir)).launch(share=args.share)
