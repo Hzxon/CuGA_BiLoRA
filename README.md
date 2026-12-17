@@ -51,8 +51,9 @@ Each run classifies the target utterance together with up to two previous
 and one next utterance, the same context window used in training. A context
 row without audio is treated as silence, as Notebook 7 does for missing wavs.
 
-The model always needs text, so a Text box left empty is filled with a
-Whisper (`openai/whisper-large-v3-turbo`) transcript of that row's audio.
+The model always needs text, so a row with audio and an empty Text box
+uses a Whisper (`openai/whisper-large-v3-turbo`) transcript of that audio,
+shown under the result.
 The reported scores use MELD's human transcripts; on 16 MELD test clips,
 Whisper transcripts gave the same prediction in 14.
 

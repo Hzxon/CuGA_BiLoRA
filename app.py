@@ -36,10 +36,13 @@ def build(pred):
         target = sum(1 for r in rows[:TARGET] if r[1])
         speakers, texts, wavs = zip(*[r for r in rows if r[1]])
         probs, gate = pred.predict(list(speakers), list(texts), *pred.audio_features(wavs), target)
+        # Shown here, not written into the Text box, so a new clip is never scored with an old transcript.
+        heard = ''.join(f'\n\n{name}, transcribed: *{r[1]}*'
+                        for name, r, typed in zip(ROWS, rows, vals[1::3]) if r[1] and not typed.strip())
         return ({e: float(p) for e, p in zip(EMOTIONS, probs)},
                 f'Fusion gate: **{gate:.2f}** (mix of audio vs text in the fused branch only; '
-                'the classifier always also sees the full text features, so this is not audio\'s share of the decision)',
-                *[r[1] for r in rows])
+                'the classifier always also sees the full text features, so this is not audio\'s share of the decision)'
+                + heard)
 
     inputs = []
     with gr.Blocks(title='CUGA-BiLoRA emotion recognition') as demo:
@@ -47,7 +50,7 @@ def build(pred):
                     'Fill in the target utterance. Context rows are optional; empty rows are skipped, '
                     'and a row without audio is treated as silence, as in training. '
                     'Leave a Text box empty to transcribe its audio automatically (Whisper); the transcript '
-                    'appears in the box and may contain errors that MELD\'s human transcripts do not.')
+                    'is shown under the result and may contain errors that MELD\'s human transcripts do not.')
         for name in ROWS:
             with gr.Group():
                 gr.Markdown(f'**{name}**')
@@ -58,7 +61,7 @@ def build(pred):
         btn = gr.Button('Predict', variant='primary')
         out = gr.Label(label='Emotion', num_top_classes=len(EMOTIONS))
         gate = gr.Markdown()
-        btn.click(run, inputs, [out, gate, *inputs[1::3]])
+        btn.click(run, inputs, [out, gate])
     return demo
 
 
