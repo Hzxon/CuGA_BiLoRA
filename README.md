@@ -35,8 +35,8 @@ trained checkpoints `cuga_e2_gate_cf_seed{0,1,2}.pt` (12.5 MB each) in
 `checkpoints/`. They are in the Space's
 [files](https://huggingface.co/spaces/Hzxon/CUGA-BiLoRA/tree/main/checkpoints)
 and in `meld_project/checkpoints` on Drive. On first run it also downloads
-`roberta-large` and `microsoft/wavlm-large` (about 2.5 GB) from Hugging
-Face.
+`roberta-large`, `microsoft/wavlm-large` and
+`openai/whisper-large-v3-turbo` (about 4 GB) from Hugging Face.
 
 ```bash
 pip install -r requirements.txt
@@ -50,6 +50,11 @@ for a public link.
 Each run classifies the target utterance together with up to two previous
 and one next utterance, the same context window used in training. A context
 row without audio is treated as silence, as Notebook 7 does for missing wavs.
+
+The model always needs text, so a Text box left empty is filled with a
+Whisper (`openai/whisper-large-v3-turbo`) transcript of that row's audio.
+The reported scores use MELD's human transcripts; on 16 MELD test clips,
+Whisper transcripts gave the same prediction in 14.
 
 `config/nb7_audio_norm.npz` was rebuilt from the Notebook 7 train features,
 since the notebook computes those stats in memory only. To rebuild it:

@@ -6,32 +6,48 @@ import argparse
 
 import spaces  # before torch: on a ZeroGPU Space it sets up CUDA emulation; a no-op elsewhere
 import gradio as gr
+import torch
+from transformers import pipeline
 
-from inference import Predictor
+from inference import Predictor, load_wav
 from meld_lib import EMOTIONS
+
+ASR_NAME = 'openai/whisper-large-v3-turbo'
 
 ROWS = ('Previous utterance 2', 'Previous utterance 1', 'Target utterance', 'Next utterance')
 TARGET = ROWS.index('Target utterance')
 
 
 def build(pred):
+    asr = pipeline('automatic-speech-recognition', model=ASR_NAME, device=pred.device,
+                   dtype=torch.float16 if pred.device.type == 'cuda' else torch.float32)
+
+    def text_of(text, wav):
+        """The typed text, else a Whisper transcript of the audio (the model always needs text)."""
+        if text.strip() or not wav:
+            return text.strip()
+        return asr(load_wav(wav), generate_kwargs={'language': 'english'})['text'].strip()
+
     @spaces.GPU(duration=30)
     def run(*vals):
-        rows = [(s.strip() or 'Speaker', t.strip(), w) for s, t, w in zip(vals[0::3], vals[1::3], vals[2::3])]
+        rows = [(s.strip() or 'Speaker', text_of(t, w), w) for s, t, w in zip(vals[0::3], vals[1::3], vals[2::3])]
         if not rows[TARGET][1]:
-            raise gr.Error('Enter the target utterance text.')
+            raise gr.Error('Enter the target utterance text or upload its audio.')
         target = sum(1 for r in rows[:TARGET] if r[1])
         speakers, texts, wavs = zip(*[r for r in rows if r[1]])
         probs, gate = pred.predict(list(speakers), list(texts), *pred.audio_features(wavs), target)
         return ({e: float(p) for e, p in zip(EMOTIONS, probs)},
                 f'Fusion gate: **{gate:.2f}** (mix of audio vs text in the fused branch only; '
-                'the classifier always also sees the full text features, so this is not audio\'s share of the decision)')
+                'the classifier always also sees the full text features, so this is not audio\'s share of the decision)',
+                *[r[1] for r in rows])
 
     inputs = []
     with gr.Blocks(title='CUGA-BiLoRA emotion recognition') as demo:
         gr.Markdown('# CUGA-BiLoRA: emotion recognition (MELD, 7 classes)\n'
                     'Fill in the target utterance. Context rows are optional; empty rows are skipped, '
-                    'and a row without audio is treated as silence, as in training.')
+                    'and a row without audio is treated as silence, as in training. '
+                    'Leave a Text box empty to transcribe its audio automatically (Whisper); the transcript '
+                    'appears in the box and may contain errors that MELD\'s human transcripts do not.')
         for name in ROWS:
             with gr.Group():
                 gr.Markdown(f'**{name}**')
@@ -42,7 +58,7 @@ def build(pred):
         btn = gr.Button('Predict', variant='primary')
         out = gr.Label(label='Emotion', num_top_classes=len(EMOTIONS))
         gate = gr.Markdown()
-        btn.click(run, inputs, [out, gate])
+        btn.click(run, inputs, [out, gate, *inputs[1::3]])
     return demo
 
 
